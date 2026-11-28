@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using api.DTO;
+using api.Models;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -16,7 +17,7 @@ using Microsoft.VisualBasic;
 namespace api.Controllers
 {
     [ApiController]
-    [ResourceConsumption("api/[controller]")]
+    [Route("api/[controller]")]
     public class AuthController : ControllerBase
     {
         private readonly UserManager<AuthUser> _userManager; // handles pw, hashing, salting and validation
@@ -39,7 +40,8 @@ namespace api.Controllers
             var user = new AuthUser
             {
                 Name = registerDto.Name,
-                EmailAddressAttribute = registerDto.Email
+                UserName = registerDto.Email,
+                Email = registerDto.Email,
             };
 
             // securely create in DB - w/pw hashing and salting
@@ -47,29 +49,29 @@ namespace api.Controllers
 
             if (result.Succeeded)
             {
-                _logger.LogInformation("[AuthAPIController] user registered for {@email}", registerDto.email);
+                _logger.LogInformation("[AuthAPIController] user registered for {@Email}", registerDto.Email);
                 return Ok(new { Message = "User registered successfully" }); // 200
 
             }
 
-            _logger.LogWarning("[AuthAPIController] user registration failed for {@email}", registerDto.email);
+            _logger.LogWarning("[AuthAPIController] user registration failed for {@Email}", registerDto.Email);
             return BadRequest(result.Errors); // 400
         }
 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
         {
-            var user = await _userManager.FindByNameAsync(loginDto.email);
+            var user = await _userManager.FindByNameAsync(loginDto.UserName);
 
             // validate pw against stored hash
             if (user != null && await _userManager.CheckPasswordAsync(user, loginDto.Password))
             {
-                _logger.LogInformation("[AuthAPIController] user authorised for {@email}", loginDto.email);
+                _logger.LogInformation("[AuthAPIController] user authorised for {@UserName}", loginDto.UserName);
                 var token = GenerateJwtToken(user);
-                return Ok(new { Token = tokern }); // 200
+                return Ok(new { Token = token }); // 200
             }
 
-            _logger.LogWarning("[AuthAPIController] user not authorised for {@email}", loginDto.email);
+            _logger.LogWarning("[AuthAPIController] user not authorised for {@UserName}", loginDto.UserName);
             return Unauthorized(); // 401
         }
 
@@ -77,7 +79,7 @@ namespace api.Controllers
         [HttpPost("logout")]
         public async Task<IActionResult> Logout()
         {
-            await _signInManager.SignOutAsyn();
+            await _signInManager.SignOutAsync();
             _logger.LogInformation("[AuthAPIController] user logged out");
             return Ok(new { Message = "logout succesfull" });
         }
@@ -90,13 +92,13 @@ namespace api.Controllers
                 _logger.LogError("[AuthAPIController] JWT key is missing from configuration.");
                 throw new InvalidOperationException("JWT key is missing from configuration.");
             }
+
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)); // Reading the key from the configuration
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256); // Using HMAC SHA256 algorithm for signing the token
 
             var claims = new[]
             {
                 new Claim(JwtRegisteredClaimNames.Sub, user.UserName!), // Subject of the token
-                new Claim(JwtRegisteredClaimNames.Email, user.Email!), // User's email
                 new Claim(ClaimTypes.NameIdentifier, user.Id), // Unique identifier for the user
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()), // Unique identifier for the token
                 new Claim(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()) // Issued at timestamp

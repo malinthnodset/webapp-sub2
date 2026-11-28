@@ -57,7 +57,7 @@ public class QuizAPIController : ControllerBase
     }
 
     // CREATE QUIZ
-    // TODO: add this authorize --> [Authorize(Roles = "TEACHER")] // Sørger for at det kun er lærere som kan nå denne siden, til og med når den er direkte skrevet inn i URL.
+    [Authorize(Roles = "TEACHER")] // Sørger for at det kun er lærere som kan nå denne siden, til og med når den er direkte skrevet inn i URL.
     [HttpPost] 
     public async Task<IActionResult> Create([FromBody] CreateQuizDto createQuizDto)
     {
@@ -104,7 +104,7 @@ public class QuizAPIController : ControllerBase
 
         // DELETE: /api/quizzes/{id}
     [HttpDelete("{id}")]
-    //TODO bring back ---> [Authorize(Roles = "TEACHER")]
+    [Authorize(Roles = "TEACHER")]
     public async Task<IActionResult> Delete(int id)
     {
         bool returnOk = await _quizRepository.Delete(id);
@@ -120,7 +120,7 @@ public class QuizAPIController : ControllerBase
 
         // UPDATE - Put: /api/quizzes/{id}
     [HttpPut("{id}")]
-    //TODO bring back--->[Authorize(Roles = "TEACHER")]
+    [Authorize(Roles = "TEACHER")]
     public async Task<IActionResult> Update(int id, [FromBody] CreateQuizDto quizDto)
     {
         var quiz = await _quizRepository.GetQuizById(id);
@@ -159,7 +159,7 @@ public class QuizAPIController : ControllerBase
 /// Old controller ------------------------------
 
 //TODO bring back authorize (following demo 9 does this) 
-// [Authorize]//If the user tries to access the quiz page without being logged in, they get redirected to the Login-path; fail-safe default and complete mediation
+[Authorize]//If the user tries to access the quiz page without being logged in, they get redirected to the Login-path; fail-safe default and complete mediation
 public class QuizController : Controller
 {
     // dependency injection - controller looks to interface repository files, and the service
@@ -259,6 +259,7 @@ public class QuizController : Controller
     }
 
     // TAKE QUIZ
+    [Authorize]
     [HttpGet]
     public async Task<IActionResult> Take(int id)
     {
@@ -272,6 +273,7 @@ public class QuizController : Controller
     }
 
     // Validate, grade and display results
+    [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Submit(TakeQuizViewModel submission)
@@ -328,6 +330,7 @@ public class QuizController : Controller
     }
 
     // Dashboard: SHOW LATEST RESULT: open past results without retaking the quiz
+    [Authorize]
     [HttpGet]
     public async Task<IActionResult> Result(int id)
     {

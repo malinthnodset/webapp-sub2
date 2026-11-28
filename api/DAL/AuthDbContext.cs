@@ -10,7 +10,7 @@ namespace api.DAL
     {
         public AuthDbContext(DbContextOptions<AuthDbContext> options) : base(options)
         {
-            // TODO UPDATE DB EF MIGRATION
+            
         }
     }
 }

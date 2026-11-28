@@ -1,15 +1,13 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using api.DAL;
 using api.DTO;
-using Microsoft.AspNetCore.Mvc;
 using api.Models;
 
 namespace api.Controllers;
 
-//TODO bring back after autorization is done (demo 9) --> [Authorize]     //If the user tries to access the course page without being logged in, they get redirected to the Login-path; fail-safe default and complete mediation
-
 [ApiController]
 [Route("api/courses")]
-
 public class CourseAPIController : ControllerBase
 {
         // dependency injection - controller looks to interface repository files
@@ -24,7 +22,7 @@ public class CourseAPIController : ControllerBase
 
     //GET: /Course list
     [HttpGet]
-    //[Authorize(Roles = "TEACHER")] // Sørger for at det kun er lærere som kan nå denne siden, til og med når den er direkte skrevet inn i URL.
+    [Authorize(Roles = "TEACHER")] // Sørger for at det kun er lærere som kan nå denne siden, til og med når den er direkte skrevet inn i URL.
    public async Task<IActionResult> CourseList()
     {
         var courses = await _courseRepository.GetAllCourses();
@@ -45,7 +43,7 @@ public class CourseAPIController : ControllerBase
 
         // POST: /Course/Create
     [HttpPost]
-    //TODO bring back --> [Authorize(Roles = "TEACHER")]
+    [Authorize(Roles = "TEACHER")]
     public async Task<IActionResult> Create([FromBody] CreateCourseDto createCourseDto)
     {
         if (createCourseDto == null)
@@ -75,7 +73,7 @@ public class CourseAPIController : ControllerBase
 
         // UPDATE - GET: one course by id
     [HttpGet("{id}")]
-    //TODO add this back in--> [Authorize(Roles = "TEACHER")] // Sørger for at det kun er lærere som kan nå denne siden, til og med når den er direkte skrevet inn i URL.
+    [Authorize(Roles = "TEACHER")] // Sørger for at det kun er lærere som kan nå denne siden, til og med når den er direkte skrevet inn i URL.
     public async Task<IActionResult> GetById(int id)
     {
         var course = await _courseRepository.GetCourseById(id);
@@ -96,7 +94,7 @@ public class CourseAPIController : ControllerBase
 
         // UPDATE - Put: /api/courses/{id}
     [HttpPut("{id}")]
-    //TODO bring back--->[Authorize(Roles = "TEACHER")]
+    [Authorize(Roles = "TEACHER")]
     public async Task<IActionResult> Update(int id, [FromBody] CreateCourseDto courseDto)
     {
         var course = await _courseRepository.GetCourseById(id);
@@ -123,7 +121,7 @@ public class CourseAPIController : ControllerBase
 
         // DELETE: /api/courses/{id}
     [HttpDelete("{id}")]
-    //TODO bring back ---> [Authorize(Roles = "TEACHER")]
+    [Authorize(Roles = "TEACHER")]
     public async Task<IActionResult> Delete(int id)
     {
         bool returnOk = await _courseRepository.Delete(id);

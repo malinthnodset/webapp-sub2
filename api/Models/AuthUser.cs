@@ -6,6 +6,7 @@ namespace api.Models
 {
     public class AuthUser : IdentityUser
     {
-        public Role role { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public Role Role { get; set; } = Role.STUDENT;
     }
 }

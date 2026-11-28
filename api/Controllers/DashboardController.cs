@@ -8,9 +8,6 @@ using api.Models;
 
 namespace api.Controllers;
 
-[Authorize]     //If the user tries to access the dashboard without being logged in, they get redirected to the Login-path; fail-safe default and complete mediation
-//(constructor) receives the DashboardService and logger through dependency injection, 
-// and stores them in private fields for use in the Index action method.
 public class DashboardController : Controller
 {
     private readonly DashboardService _service;
@@ -23,6 +20,7 @@ public class DashboardController : Controller
     }
 
     //Asks for the service for the dashboard data, and passes it to the view. If an error occurs, logs it and shows an error message.
+    [Authorize]
     public async Task<IActionResult> Index()
     {
         try
