@@ -3,7 +3,7 @@ using api.Models;
 
 namespace api.DTO
 {
-    public class RegisterUserRequestDto
+    public class RegisterDto
     {
         public string Name { get; set; } = string.Empty;
 
