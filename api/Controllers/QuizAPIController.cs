@@ -119,7 +119,7 @@ public class QuizAPIController : ControllerBase
         var quiz = await _quizRepository.GetQuizById(id);
         if (quiz == null)
         {
-            _logger.LogWarning("[QuizAPIController] Update failed, quiz {id} not found", id);
+            _logger.LogWarning("[QuizAPIController] Update failed, quiz {Id} not found", id);
             return NotFound("Quiz not found");
         }
 
@@ -144,7 +144,7 @@ public class QuizAPIController : ControllerBase
 
     }
 
-        // GET: /api/quizzes/{id}/edit - quiz WITH correct answers, for the teacher's edit form
+        // GET: /api/quizzes/{id}/edit - quiz WITH correct answers, for the TEACHER's edit form
     [HttpGet("{id}/edit")]
     //TODO bring back after Demo 9 ---> [Authorize(Roles = "TEACHER")] // this endpoint reveals the answers
     public async Task<IActionResult> GetForEdit(int id)
@@ -152,7 +152,7 @@ public class QuizAPIController : ControllerBase
         var quiz = await _quizRepository.GetQuizForTakingAsync(id);
         if (quiz == null)
         {
-            _logger.LogWarning("[QuizAPIController] Edit requested for quiz {id}, but it was not found", id);
+            _logger.LogWarning("[QuizAPIController] Edit requested for quiz {Id}, but it was not found", id);
             return NotFound("Quiz not found");
         }
 
@@ -171,14 +171,14 @@ public class QuizAPIController : ControllerBase
         return Ok(editQuizDto);
     }
 
-    // GET: /api/quizzes/{id}/take - quiz for a student, WITHOUT correct answers
+    // GET: /api/quizzes/{id}/take - quiz for a STUDENT, WITHOUT correct answers
     [HttpGet("{id}/take")]
     public async Task<IActionResult> Take(int id)
     {
         var quiz = await _quizRepository.GetQuizForTakingAsync(id);
         if (quiz == null)
         {
-            _logger.LogWarning("[QuizAPIController] Quiz id {id} not found", id);
+            _logger.LogWarning("[QuizAPIController] Quiz id {Id} not found", id);
             return NotFound("Quiz not found");
         }
 
@@ -199,7 +199,44 @@ public class QuizAPIController : ControllerBase
         return Ok(takeQuizDto);
     }
 
-    // Helper 
+    // POST /api/quizzes/{id}/attempts - submit a STUDENT's answers, grades them on the server and saves attempt
+    [HttpPost("{id}/attempts")]
+    public async Task<IActionResult> SubmitAttempt(int id, [FromBody] SubmitQuizAttemptDto submission)
+    {
+        var studentId = 1; // TODO: from JWT when auth is in
+
+        var quiz = await _quizRepository.GetQuizById(id);
+        if (quiz == null)
+        {
+            _logger.LogWarning("[QuizAPIController] Submit failed, quiz{Id} not found", id);
+            return NotFound("Quiz not found");
+        }
+
+        var result = await _quizService.GradeQuizAsync(id, submission, studentId);
+        if (result == null)
+        {
+            _logger.LogWarning("[QuizAPIController] Invalid submission for quiz {Id}", id);
+            return BadRequest("The answers do not match the questions in this quiz");
+        }
+
+        return Ok(result);
+    }
+
+    // GET /api/quizzes/{id}/results/latest
+    [HttpGet("{id}/results/latest")]
+    public async Task<IActionResult> GetLatestResult(int id)
+    {
+        var studentId = 1; // TODO: from JWT when auth is in
+
+        var latestResult = await _quizService.GetLatestResultAsync(id, studentId);
+        if (latestResult == null)
+        {
+            _logger.LogWarning("[QuizAPIController] Could not find latest result for quiz {Id}", id);
+            return NotFound("You have not taken this quiz yet");
+        }
+
+        return Ok(latestResult);
+    }
 
 
 }
