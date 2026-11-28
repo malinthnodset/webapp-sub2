@@ -70,7 +70,7 @@ export default function DashboardPage() {
       <div className="d-flex justify-content-between align-items-center mb-3">
         <h1 className="mb-0">My courses</h1>
         {/* Only teachers can create courses (conditional rendering with &&) */}
-        {isTeacher && <Link to="/coursecreate" className="btn btn-primary">+ New course</Link>}
+        {isTeacher && <Link to="/coursescreate" className="btn btn-primary">+ New course</Link>}
       </div>
 
       {error && (
