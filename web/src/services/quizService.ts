@@ -7,7 +7,7 @@ import type { SubmitQuizDto, QuizResultDto, QuizAnswerResultDto, QuizAttemptHist
 import { mockQuiz, mockCorrectAnswers, mockCourseTitle, mockQuizForEdit } from '../mocks/quizMocks';
 import { mockCourses, mockQuizzesByCourse } from '../mocks/courseMocks';
 
-const USE_MOCK = true; //TODO: set to false when the quiz endpoints exist in the API!!
+const USE_MOCK = false; //TODO: set to false when the quiz endpoints exist in the API!!
 
 //Remembers the last mock result, so the result page can be reloaded in mock mode
 //Since it is outside quizService, the last result is saved as long as the app is alive
