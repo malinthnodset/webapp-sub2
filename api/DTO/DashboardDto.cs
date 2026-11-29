@@ -4,13 +4,13 @@
 
 namespace api.DTO
 {
-    public class DashboardDto
+    public class DashboardResponseDto
     {
         //Holds the list of courses passed to the dashboard view.
-        public List<CourseSummaryDto> Courses { get; set; } = new();
+        public List<DashboardCourseDto> Courses { get; set; } = new();
     }
 
-    public class CourseSummaryDto
+    public class DashboardCourseDto
     {
         public int Id { get; set; }
         public string Code { get; set; } = "";
@@ -21,10 +21,10 @@ namespace api.DTO
 
         //returns true if the course has at least one quiz and all quizzes are completed
         public bool IsCompleted => Quizzes.Count > 0 && Quizzes.All(q => q.IsCompleted);
-        public List<QuizSummaryDto> Quizzes { get; set; } = new();
+        public List<DashboardQuizDto> Quizzes { get; set; } = new();
     }
 
-    public class QuizSummaryDto
+    public class DashboardQuizDto
     {
         public int Id { get; set; }
         public string Title { get; set; } = "";
