@@ -77,7 +77,13 @@ namespace api.Controllers
             {
                 _logger.LogInformation("[AuthAPIController] user authorised for {@Email}", loginDto.Email);
                 var token = GenerateJwtToken(user);
-                return Ok(new { Token = token }); // 200
+                return Ok(new AuthSafeResponseDto
+                {
+                    token = token,
+                    name = user.Name,
+                    email = user.Email!,
+                    Role = user.Role
+                }); // 200
             }
 
             _logger.LogWarning("[AuthAPIController] user not authorised for {@Email}", loginDto.Email);
@@ -109,7 +115,8 @@ namespace api.Controllers
             {
                 new Claim(JwtRegisteredClaimNames.Email, user.Email ?? string.Empty),
                 new Claim(JwtRegisteredClaimNames.Name, user.Name),      // "name"
-                new Claim("role", user.Role.ToString()), // literal key: the frontend reads user.role                new Claim(ClaimTypes.NameIdentifier, user.Id), // Unique identifier for the user
+                new Claim("role", user.Role.ToString()), // literal key: the frontend reads user.role                
+                new Claim(ClaimTypes.NameIdentifier, user.Id), // Unique identifier for the user
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()), // Unique identifier for the token
                 new Claim(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()) // Issued at timestamp
             };

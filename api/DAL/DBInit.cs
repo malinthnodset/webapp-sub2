@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using api.Models;
+using Microsoft.AspNetCore.Identity;
 
 namespace api.DAL;
 
@@ -16,6 +17,12 @@ public static class DBInit
 
         // Migrate auth db at startup
         serviceScope.ServiceProvider.GetRequiredService<AuthDbContext>().Database.Migrate();
+
+        var userManager = serviceScope.ServiceProvider.GetRequiredService<UserManager<AuthUser>>();
+        // NOTE: these login accounts are not linked to the Student rows below yet.
+        // Until Student gets an AuthUserId, all quiz/furniture data is attributed to Student Id 1.
+        SeedUser(userManager, "Tina Teacher", "teacher@test.no", Role.TEACHER);
+        SeedUser(userManager, "Sam Student", "student@test.no", Role.STUDENT);
 
         // Seed the furniture list before the early return below, so it also runs on an existing database.
         // FurnitureSeed has its own "already seeded" check, so running it on every start is safe.
@@ -68,5 +75,18 @@ public static class DBInit
         // EF inserts the courses and students (found through the quizzes),
         // then the quizzes, then the questions, in the right order, in a single transaction -> avoids half seeded db
         context.SaveChanges();
+    }
+
+    // Helper method - seed Auth
+    private static void SeedUser(UserManager<AuthUser> userManager, string name, string email, Role role)
+    {
+        if (userManager.FindByEmailAsync(email).GetAwaiter().GetResult() != null) return; // already seeded
+
+        var result = userManager.CreateAsync(
+            new AuthUser { Name = name, UserName = email, Email = email, Role = role },
+            "Test123!").GetAwaiter().GetResult();
+
+        if (!result.Succeeded)
+            throw new InvalidOperationException(string.Join(", ", result.Errors.Select(e => e.Description)));
     }
 }
