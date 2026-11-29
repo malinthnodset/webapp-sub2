@@ -18,7 +18,10 @@ public class QuizRepository : IQuizRepository
     {
         try
         {
-            return await _db.Quizzes.ToListAsync();
+            return await _db.Quizzes
+            .Include(quiz => quiz.Course)
+            .Include(quiz => quiz.Questions)
+            .ToListAsync();
         }
         catch (Exception e)
         {
@@ -172,6 +175,42 @@ public class QuizRepository : IQuizRepository
         catch (Exception e)
         {
             _logger.LogError("[QuizRepository] GetLatestAttemptWithAnswers for quiz {@quizId} failed, error message: {@e}", quizId, e.Message);
+            throw;
+        }
+    }
+    // EDIT QUIZ METHODS
+    // True if at least one student has taken this quiz (used to lock the questions when editing)
+    public async Task<bool> HasAttemptsAsync(int quizId)
+    {
+        try
+        {
+            return await _db.QuizAttempts.AnyAsync(attempt => attempt.QuizId == quizId);
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[QuizRepository] HasAttempts for quiz {@quizId} failed, error message: {@e}", quizId, e.Message);
+            throw;
+        }
+    }
+
+    // Replaces all questions in a quiz with new ones.
+    // Only used when no student has taken the quiz, so no answers point to the old questions.
+    public async Task<bool> ReplaceQuestionsAsync(int quizId, List<QuizQuestion> newQuestions)
+    {
+        try
+        {
+            var oldQuestions = await _db.QuizQuestions
+                .Where(question => question.QuizId == quizId)
+                .ToListAsync();
+
+            _db.QuizQuestions.RemoveRange(oldQuestions);
+            _db.QuizQuestions.AddRange(newQuestions);
+            await _db.SaveChangesAsync();
+            return true;
+        }
+        catch (Exception e)
+        {
+            _logger.LogError("[QuizRepository] ReplaceQuestions for quiz {@quizId} failed, error message: {@e}", quizId, e.Message);
             throw;
         }
     }

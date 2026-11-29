@@ -4,7 +4,7 @@ using api.Models;
 
 namespace api.DAL;
 
-public class QuizDbContext : IdentityDbContext
+public class QuizDbContext : DbContext
 {
     // Creates constructor that takes in options, and sends them to DbContext with :base(options)
     public QuizDbContext(DbContextOptions<QuizDbContext> options) : base(options)

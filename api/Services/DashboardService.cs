@@ -1,20 +1,19 @@
 using Microsoft.EntityFrameworkCore;
 using api.DAL;
-using api.ViewModels;
+using api.DTO;
 
 //Reads courses, quizzes, questions and the users attempts from the database through QuizDbContext,
 //and builds a DashboardViewModel for the DashboardController.
 
 namespace api.Services;
 
-public class DashboardService
+public class DashboardService : IDashboardService
 {
     private readonly QuizDbContext _db;
-    //(constructor) stores the database context that the service uses to query data.
     public DashboardService(QuizDbContext db) => _db = db;
 
     //Loads all courses with their quizzes and questions, finds the users best percentage per quiz from their attempts, and maps everything into DashboardViewModel.
-    public async Task<DashboardViewModel> GetDashboardAsync(string? userId)
+    public async Task<DashboardResponseDto> GetDashboardAsync(string? userId)
     {
         var courses = await _db.Courses
             .AsNoTracking()
@@ -43,13 +42,14 @@ public class DashboardService
                 .ToDictionary(g => g.Key, g => g.Count());
         }
 
-        return new DashboardViewModel
+        return new DashboardResponseDto
         {
-            Courses = courses.Select(c => new CourseSummaryViewModel
+            Courses = courses.Select(c => new DashboardCourseDto
             {
                 Id = c.Id,
-                Title = c.Name,
-                Quizzes = c.Quizzes.Select(q => new QuizSummaryViewModel
+                Name = c.Name,
+                Code = c.Code,
+                Quizzes = c.Quizzes.Select(q => new DashboardQuizDto
                 {
                     Id = q.Id,
                     Title = q.Title,
