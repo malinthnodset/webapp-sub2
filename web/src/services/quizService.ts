@@ -2,7 +2,7 @@
 //All the HTTP calls for quizzes and quiz attempts
 
 import { api, ApiError } from './api';
-import type { QuizDto, QuizForTakingDto, CreateQuizDto } from '../types/quiz';
+import type { QuizDto, QuizForTakingDto, CreateQuizDto, EditQuizDto } from '../types/quiz';
 import type { SubmitQuizDto, QuizResultDto, QuizAnswerResultDto, QuizAttemptHistoryDto } from '../types/attempt';
 import { mockQuiz, mockCorrectAnswers, mockCourseTitle, mockQuizForEdit } from '../mocks/quizMocks';
 import { mockCourses, mockQuizzesByCourse } from '../mocks/courseMocks';
@@ -105,11 +105,13 @@ export const quizService = {
   //Managing quizzes (teacher) — used in step 6 and 7 ---
   getAll: () => api.get<QuizDto[]>('/quizzes'),
 
-    // GET /api/quizzes/{id}/edit: the quiz WITH correct answers, so the teacher can edit it
-  getForEdit: (id: number): Promise<CreateQuizDto> => {
-    if (!USE_MOCK) return api.get<CreateQuizDto>(`/quizzes/${id}/edit`);
+  // GET /api/quizzes/{id}/edit: the quiz WITH correct answers + whether anyone has taken it (teacher only)
+  getForEdit: (id: number): Promise<EditQuizDto> => {
+    if (!USE_MOCK) return api.get<EditQuizDto>(`/quizzes/${id}/edit`);
     const quiz = mockEditableQuizzes[id];
-    return quiz ? delay(quiz) : Promise.reject(new ApiError(404, 'Quiz not found.'));
+    return quiz
+      ? delay({ ...quiz, hasAttempts: mockAttempts.length > 0 }) // mock: locked once you've taken the quiz
+      : Promise.reject(new ApiError(404, 'Quiz not found.'));
   },
 
   // POST /api/quizzes: Creates a new quiz, the server answers with the saved quiz (including its new id)

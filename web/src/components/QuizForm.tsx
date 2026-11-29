@@ -22,6 +22,7 @@ interface QuizFormProps {
     initialValues?: CreateQuizDto;  //The current quiz (WITH correct answers) when editing
     error?: string | null;    //Error from the server, shown in an Alert
     submitting?: boolean;    //True while the request is in progress
+    questionsLocked?: boolean;   //True when students have taken the quiz, so the questions can't be changed
 }
 
 //Gives every new question row a unique key
@@ -38,6 +39,7 @@ export default function QuizForm({
     initialValues,
     error = null,   //Null if the page doesn't pass an error
     submitting = false,   //False if the page doesn't pass an error
+    questionsLocked = false,   //False if the page doesn't pass it
 }: QuizFormProps) {
     const navigate = useNavigate();
 
@@ -157,6 +159,13 @@ export default function QuizForm({
 
 
             <h2 className="h5">Questions ({questions.length})</h2>
+            {/* Conditional rendering: explain why the questions can't be changed */}
+            {questionsLocked && (
+                <Alert variant="info">
+                    Students have already taken this quiz, so the questions are locked to keep their attempts and progress.
+                    You can still change the title, description and course.
+                </Alert>
+            )}
 
             {questions.map((q, i) => (
                 <fieldset key={q.key} className="border rounded p-3 mb-3">
@@ -172,7 +181,7 @@ export default function QuizForm({
                             maxLength={250}
                             pattern=".*\S.*"
                             title="Write the question (max 250 characters)."
-                            disabled={submitting}
+                            disabled={submitting || questionsLocked}
                         />
                     </Form.Group>
 
@@ -187,7 +196,7 @@ export default function QuizForm({
                                 maxLength={250}
                                 pattern=".*\S.*"
                                 title="Write the correct answer (max 250 characters)."
-                                disabled={submitting}
+                                disabled={submitting || questionsLocked}
                             />
                         </Form.Group>
 
@@ -203,25 +212,29 @@ export default function QuizForm({
                                 max={10}
                                 step={0.5}
                                 title="Points must be between 0 and 10."
-                                disabled={submitting}
+                                disabled={submitting || questionsLocked}
                             />
                         </Form.Group>
                     </div>
 
-                    <Button
-                        variant="outline-danger"
-                        size="sm"
-                        onClick={() => removeQuestion(q.key)}
-                        disabled={submitting || questions.length === 1} // a quiz needs at least one question
-                    >
-                        Remove question
-                    </Button>
+                    {!questionsLocked && (
+                        <Button
+                            variant="outline-danger"
+                            size="sm"
+                            onClick={() => removeQuestion(q.key)}
+                            disabled={submitting || questions.length === 1} // a quiz needs at least one question
+                        >
+                            Remove question
+                        </Button>
+                    )}
                 </fieldset>
             ))}
 
-            <Button variant="outline-secondary" onClick={addQuestion} className="d-block mb-4" disabled={submitting}>
-                + Add question
-            </Button>
+            {!questionsLocked && (
+                <Button variant="outline-secondary" onClick={addQuestion} className="d-block mb-4" disabled={submitting}>
+                    + Add question
+                </Button>
+            )}
 
             {error && <Alert variant="danger">{error}</Alert>}
 
