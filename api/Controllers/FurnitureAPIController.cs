@@ -1,8 +1,9 @@
 using api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace api.Controllers;
-//TODO bring back after autorization is done (demo 9) --> [Authorize] 
+[Authorize] 
 [ApiController]
 [Route("api/furniture")]
 
@@ -23,7 +24,7 @@ public class FurnitureAPIController : ControllerBase
     {
         if (!int.TryParse(User.FindFirst("studentId")?.Value, out var studentId))
             return Unauthorized();
-            
+
         var scene = await _furnitureService.GetSceneAsync(studentId);
         return Ok(scene);
     }

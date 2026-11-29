@@ -19,8 +19,6 @@ public static class DBInit
         serviceScope.ServiceProvider.GetRequiredService<AuthDbContext>().Database.Migrate();
 
         var userManager = serviceScope.ServiceProvider.GetRequiredService<UserManager<AuthUser>>();
-        // NOTE: these login accounts are not linked to the Student rows below yet.
-        // Until Student gets an AuthUserId, all quiz/furniture data is attributed to Student Id 1.
         SeedUser(userManager, "Tina Teacher", "teacher@test.no", Role.TEACHER);
         SeedUser(userManager, "Sam Student", "student@test.no", Role.STUDENT);
 
