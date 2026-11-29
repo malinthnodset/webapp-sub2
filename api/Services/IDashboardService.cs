@@ -1,4 +1,4 @@
-// The app works without, but having an interface maintains consistency with other services, and can be used for testing
+// Dashboard service contract, registered in Program.cs for dependency injection
 
 using api.DTO;
 
