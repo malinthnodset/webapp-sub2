@@ -29,6 +29,10 @@ public class QuizDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder.Entity<Student>()
+            .HasIndex(s => s.AuthUserId)
+            .IsUnique(); // one Student per login (SQLite allows many NULLs)
+
         // ensures course codes are unique
         modelBuilder.Entity<Course>()
             .HasIndex(c => c.Code)

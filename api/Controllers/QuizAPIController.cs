@@ -1,14 +1,14 @@
 using api.Models;
 using api.DAL;
 using api.Services;
-using api.DTO; 
+using api.DTO;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 
 namespace api.Controllers;
 
 
-[ApiController]     
+[ApiController]
 [Route("api/quizzes")]
 public class QuizAPIController : ControllerBase
 {
@@ -25,9 +25,9 @@ public class QuizAPIController : ControllerBase
         _logger = logger;
     }
 
-   // GET: all quizzes (list)
-   [HttpGet]
-   public async Task<IActionResult> QuizList()
+    // GET: all quizzes (list)
+    [HttpGet]
+    public async Task<IActionResult> QuizList()
     {
         var quizzes = await _quizRepository.GetAllQuizzes();
         if (quizzes == null)
@@ -35,7 +35,7 @@ public class QuizAPIController : ControllerBase
             _logger.LogError("[QuizAPIController] Quiz list not found while executing _quizRepository.GetAllQuizzes()");
             return NotFound("Quiz list not found");
         }
-    
+
         var quizDtos = quizzes.Select(quiz => new QuizDto
         {
             Id = quiz.Id,
@@ -50,9 +50,13 @@ public class QuizAPIController : ControllerBase
 
     // CREATE QUIZ
     [Authorize(Roles = "TEACHER")] // Sørger for at det kun er lærere som kan nå denne siden, til og med når den er direkte skrevet inn i URL.
-    [HttpPost] 
+    [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateQuizDto createQuizDto)
     {
+        // Get studentId (for creation) from login token - convert to int
+        if (!int.TryParse(User.FindFirst("studentId")?.Value, out var studentId))
+            return Unauthorized();
+
         var course = await _courseRepository.GetCourseById(createQuizDto.CourseId);
         if (course == null)
         {
@@ -63,7 +67,7 @@ public class QuizAPIController : ControllerBase
             Title = createQuizDto.Title,
             Description = createQuizDto.Description,
             CourseId = createQuizDto.CourseId,
-            CreatedByStudentId = 1, // // TODO: logged-in user
+            CreatedByStudentId = studentId,
 
             //Convert each Create-Quiz-Question-Dto to Quiz-Question
             Questions = createQuizDto.Questions.Select((q, i) => new QuizQuestion
@@ -94,7 +98,7 @@ public class QuizAPIController : ControllerBase
         return Created($"/api/quizzes/{newQuiz.Id}", quizDto);
     }
 
-        // DELETE: /api/quizzes/{id}
+    // DELETE: /api/quizzes/{id}
     [HttpDelete("{id}")]
     [Authorize(Roles = "TEACHER")]
     public async Task<IActionResult> Delete(int id)
@@ -170,7 +174,7 @@ public class QuizAPIController : ControllerBase
         return NoContent(); // 204: success, nothing to send back
     }
 
-        // GET: /api/quizzes/{id}/edit - quiz WITH correct answers, for the TEACHER's edit form
+    // GET: /api/quizzes/{id}/edit - quiz WITH correct answers, for the TEACHER's edit form
     [HttpGet("{id}/edit")]
     [Authorize(Roles = "TEACHER")] // this endpoint reveals the answers
     public async Task<IActionResult> GetForEdit(int id)
@@ -230,7 +234,8 @@ public class QuizAPIController : ControllerBase
     [HttpPost("{id}/attempts")]
     public async Task<IActionResult> SubmitAttempt(int id, [FromBody] SubmitQuizAttemptDto submission)
     {
-        var studentId = 1; // TODO: from JWT when auth is in
+        if (!int.TryParse(User.FindFirst("studentId")?.Value, out var studentId))
+            return Unauthorized();
 
         var quiz = await _quizRepository.GetQuizById(id);
         if (quiz == null)
@@ -253,7 +258,8 @@ public class QuizAPIController : ControllerBase
     [HttpGet("{id}/results/latest")]
     public async Task<IActionResult> GetLatestResult(int id)
     {
-        var studentId = 1; // TODO: from JWT when auth is in
+        if (!int.TryParse(User.FindFirst("studentId")?.Value, out var studentId))
+            return Unauthorized();
 
         var latestResult = await _quizService.GetLatestResultAsync(id, studentId);
         if (latestResult == null)

@@ -29,8 +29,9 @@ public class DashboardAPIController : ControllerBase
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        var userId = "1"; // TODO: replace with the logged-in user's id + verify
-        // if (userId is null) // if not found in db
+        // Gets student id from login token
+        if (!int.TryParse(User.FindFirst("studentId")?.Value, out var studentId))
+            return Unauthorized();        // if (userId is null) // if not found in db
         // {
         //     return Unauthorized();
         // }
@@ -38,8 +39,7 @@ public class DashboardAPIController : ControllerBase
         try
         {
             // Get dashboard details for the logged in user
-            var dashboard = await _service.GetDashboardAsync(userId);
-
+            var dashboard = await _service.GetDashboardAsync(studentId.ToString());
             // Checks if the logged in user is a teacher or a student and assigns that to data
             // dashboard.IsTeacher = User.IsInRole(nameof(Role.TEACHER));
             // dashboard.IsStudent = User.IsInRole(nameof(Role.STUDENT));
@@ -48,7 +48,7 @@ public class DashboardAPIController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to load dashboard for user {userId}", userId);
+            _logger.LogError(ex, "Failed to load dashboard for student {studentId}", studentId);
             return StatusCode(500, "Internal server error"); // TODO: double check whats right to return
         }
     }

@@ -2,18 +2,19 @@ using System.ComponentModel.DataAnnotations;
 
 namespace api.Models;
 
+// Quiz-domain profile of a logged-in user, for both STUDENT and TEACHER.
+// Identity, credentials and role live in AuthUser (AuthDb); AuthUserId links the two.
+// Quizzes, attempts and furniture reference this row to keep real foreign keys inside Quiz.db.
 public class Student
 {
 	public int Id { get; set; } // set by DB
 
-	[Required(ErrorMessage = "Firstname cannot be empty")]
+	[Required(ErrorMessage = "Name cannot be empty")]
 	public string Name { get; set; } = string.Empty;
 
-	[Required(ErrorMessage = "Email cannot be empyt"), EmailAddress]
-	public string Email { get; set; } = string.Empty;
-
-	[Required(ErrorMessage = "Choose a role")]
-	public Role Role { get; set; }
+	// Id of the registered account/user
+	// Not a foreign key - the users are in another database. Auth has email and role
+	public string? AuthUserId { get; set; }
 
 	// Connect to the quizzes they have created and taken - nav properties
 	public virtual ICollection<Quiz> CreatedQuizzes { get; set; } = new List<Quiz>();
