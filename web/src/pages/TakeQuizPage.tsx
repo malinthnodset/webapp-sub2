@@ -29,6 +29,8 @@ function TakeQuizPage() {
       // The old cached result is now outdated, so mark it as stale
       queryClient.invalidateQueries({ queryKey: ['result', quizId] });
       navigate(`/quizzes/${quizId}/result`, { state: result });
+      queryClient.invalidateQueries({queryKey: ['scene']}); // so root fetches the new furniture
+      queryClient.invalidateQueries({queryKey: ['dashboard']}); // dashboard will show new progress (furniture)
     },
   });
 
