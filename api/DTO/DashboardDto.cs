@@ -2,7 +2,7 @@ namespace api.DTO
 {
     public class DashboardResponseDto
     {
-        //Holds the list of courses passed to the dashboard view.
+        //Holds the list of courses passed to the dashboard
         public List<DashboardCourseDto> Courses { get; set; } = new();
     }
 

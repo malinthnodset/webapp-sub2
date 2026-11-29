@@ -24,7 +24,7 @@ public class DashboardAPIController : ControllerBase
         _logger = logger;
     }
 
-    //Asks for the service for the dashboard data, and passes it to the view. If an error occurs, logs it and shows an error message.
+    //Asks for the service for the dashboard data, and passes it to the API. If an error occurs, logs it and shows an error message.
     [Authorize]
     [HttpGet]
     public async Task<IActionResult> Index()
