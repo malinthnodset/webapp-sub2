@@ -15,12 +15,13 @@ export default function WelcomePage() {
       <h1>Welcome to Study Buddy</h1>
 
       <p className="welcome__intro">
-        Collect cute items for your cat while you practise the course material!
+        Study Buddy turns revision into a game. Take quizzes on your course material,
+        track your results, and earn new furniture to decorate your cat's room.
       </p>
 
       <ul className="welcome__features">
-        <li>Take quizzes! Can you get 100%? Σ(ﾟДﾟ)</li>
-        <li>Decorate your pet's room while you learn! (･∀･)つ</li>
+        <li>The more you learn, the meower it gets!</li>
+        <li>PS. dont meow in real life, meow</li>
       </ul>
 
       <div className="welcome__actions">
