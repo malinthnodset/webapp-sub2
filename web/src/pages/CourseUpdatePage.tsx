@@ -1,4 +1,4 @@
-// CourseUpdatePage — Update (Demo 7 and 8: ItemUpdatePage.tsx).
+// CourseUpdatePage — Update.
 // First loads the course (useQuery), then shows CourseForm filled in, then saves (useMutation).
 
 import { useNavigate, useParams } from 'react-router';

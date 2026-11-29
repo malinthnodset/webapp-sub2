@@ -61,36 +61,6 @@ builder.Services.AddAuthentication(options =>
         // Reading the key from the configuration
         ))
     };
-    // For debugging:
-    // options.Events = new JwtBearerEvents
-    // {
-    //     OnMessageReceived = context =>
-    //     {
-    //         var token = context.Request.Headers["Authorization"].FirstOrDefault()?.Split(" ").LastOrDefault();
-    //         Console.WriteLine($"OnMessageReceived - Token: {token}");
-    //         return Task.CompletedTask;
-    //     },
-    //     OnTokenValidated = context =>
-    //     {
-    //         Console.WriteLine("OnTokenValidated: SUCCESS");
-    //         return Task.CompletedTask;
-    //     },
-    //     OnAuthenticationFailed = context =>
-    //     {
-    //         Console.WriteLine($"OnAuthenticationFailed: {context.Exception.Message}");
-    //         Console.WriteLine($"Exception Type: {context.Exception.GetType().Name}");
-    //         if (context.Exception.InnerException != null)
-    //         {
-    //             Console.WriteLine($"Inner Exception: {context.Exception.InnerException.Message}");
-    //         }
-    //         return Task.CompletedTask;
-    //     },
-    //     OnChallenge = context =>
-    //     {
-    //         Console.WriteLine($"OnChallenge: {context.Error} - {context.ErrorDescription}");
-    //         return Task.CompletedTask;
-    //     }
-    // }; 
 });
 
 builder.Services.AddCors(options => // CORS Policy for React Frontend Integration
@@ -126,31 +96,6 @@ if (app.Environment.IsDevelopment())
 // Order is important!
 app.MapStaticAssets();
 app.UseCors("CorsPolicy");
-// For debugging:
-// app.Use(async (context, next) =>
-// {
-//     if (context.Request.Headers.TryGetValue("Authorization", out var authHeader))
-//     {
-//         var headerValue = authHeader.FirstOrDefault();
-//         if (headerValue?.StartsWith("Bearer ") == true)
-//         {
-//             var token = headerValue.Substring("Bearer ".Length).Trim();
-
-//             // Decode the token to see its contents (without verification)
-//             var handler = new JwtSecurityTokenHandler();
-//             var jsonToken = handler.ReadJwtToken(token);
-
-//             Console.WriteLine($"--> Token Issuer: {jsonToken.Issuer}");
-//             Console.WriteLine($"--> Token Audience: {jsonToken.Audiences.FirstOrDefault()}");
-//             Console.WriteLine($"--> Token Expiry: {jsonToken.ValidTo}");
-//             Console.WriteLine($"--> Current Time: {DateTime.UtcNow}");
-//             Console.WriteLine($"--> Config Issuer: {builder.Configuration["Jwt:Issuer"]}");
-//             Console.WriteLine($"--> Config Audience: {builder.Configuration["Jwt:Audience"]}");
-//         }
-//     }
-//     await next.Invoke();
-// });
-
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

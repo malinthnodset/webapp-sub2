@@ -1,8 +1,8 @@
-// api.ts — shared helpers for ALL services (the API service layer from Demo 8).
+// api.ts — shared helpers for ALL services.
 // Every service (authService, courseService, quizService ...) builds on these,
 // so the base URL, the JSON headers, the JWT token and error handling are written only once.
 
-// From .env.development (Demo 5). Falls back to '' so "/api/..." goes through the Vite proxy.
+// From .env.development. Falls back to '' so "/api/..." goes through the Vite proxy.
 export const API_URL = import.meta.env.VITE_API_URL ?? '';
 
 // Our own error type, so pages can show the message and check the status code (e.g. 404).
@@ -15,7 +15,7 @@ export class ApiError extends Error {
   }
 }
 
-// Helper function to get headers, including the auth token if it exists (Demo 10: "Modifying ItemService").
+// Helper function to get headers, including the auth token if it exists.
 // The token is saved in localStorage by AuthProvider when the user logs in.
 export const getAuthHeaders = () => {
   const token = localStorage.getItem('token');
@@ -28,7 +28,7 @@ export const getAuthHeaders = () => {
   return headers;
 };
 
-// Checks the response and parses JSON (Demo 8: handleResponse<T>).
+// Checks the response and parses JSON.
 // <T> = the type we expect back, e.g. handleResponse<CourseDto[]>(response)
 export async function handleResponse<T>(response: Response): Promise<T> {
   // 401 = not logged in or the token has expired → remove the token and go to the login page
@@ -53,7 +53,7 @@ export async function handleResponse<T>(response: Response): Promise<T> {
 }
 
 // Gets a readable message out of an ASP.NET error response.
-// - ASP.NET Identity errors:  [{ description: "..." }, ...]           (Demo 10: AuthService.register)
+// - ASP.NET Identity errors:  [{ description: "..." }, ...]           
 // - Validation errors:        { title: "...", errors: { Code: ["..."] } }
 // - Our own messages:          "A course with code X already exists"  (e.g. BadRequest("..."))
 async function readErrorMessage(response: Response): Promise<string> {

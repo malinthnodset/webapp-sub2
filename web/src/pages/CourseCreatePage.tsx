@@ -1,4 +1,4 @@
-// CourseCreatePage — Create (Demo 6 and 8: ItemCreatePage.tsx).
+// CourseCreatePage — Create.
 // CourseForm collects the input; this page sends it with useMutation and decides what happens next.
 
 import { useNavigate } from 'react-router';

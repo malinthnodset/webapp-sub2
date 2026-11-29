@@ -1,6 +1,6 @@
 // DashboardPage — every course with its quizzes and the student's progress.
 // React version of Views/Dashboard/Index.cshtml in Subapp 1, with search and filtering on
-// THREE parameters at once (Demo 4: "Filtering content", extended from one search box to three filters).
+// THREE parameters at once (extended from one search box to three filters).
 
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -17,7 +17,7 @@ type StatusFilter = 'all' | 'completed' | 'in-progress' | 'not-started';
 export default function DashboardPage() {
   const { isTeacher } = useAuth();
 
-  // The three filters: plain useState, because they are only UI state (Demo 5: "searchQuery state")
+  // The three filters: plain useState, because they are only UI state
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [courseFilter, setCourseFilter] = useState<string>('all');   // 'all' or a course id
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');

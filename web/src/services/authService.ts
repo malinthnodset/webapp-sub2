@@ -1,4 +1,4 @@
-// authService — all API calls for logging in and registering (Demo 10: AuthService.ts).
+// authService — all API calls for logging in and registering.
 // Pages don't call login() here directly: they use login() from AuthContext,
 // which calls this service AND saves the token. RegisterPage calls register() directly.
 
@@ -34,7 +34,7 @@ export async function login(credentials: LoginDto): Promise<AuthResponse> {
 }
 
 // POST /api/auth/register → 200, or 400 with a list of errors from ASP.NET Identity
-// (handleResponse joins them into one message, like errorData.map(...).join(', ') in Demo 10)
+// (handleResponse joins them into one message, like errorData.map(...).join(', ')
 export async function register(userData: RegisterDto): Promise<void> {
   if (USE_MOCK) {
     // Fake register: refuse an email that is taken, otherwise add the user to mocks/authMocks.ts

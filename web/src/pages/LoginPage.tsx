@@ -1,4 +1,4 @@
-// LoginPage — the login form (Demo 10: LoginPage.tsx).
+// LoginPage — the login form.
 // It calls login() from AuthContext, which calls authService and saves the token.
 
 import { useState } from 'react';

@@ -1,4 +1,4 @@
-// courseService — all HTTP requests for courses (Demo 8: ItemService.tsx).
+// courseService — all HTTP requests for courses.
 // Pages import it as   import * as courseService from '../services/courseService';
 // and only call functions like courseService.deleteCourse(id). They never use fetch() themselves.
 // Delete/create/update send the JWT token (getAuthHeaders), because the API only lets teachers do that.

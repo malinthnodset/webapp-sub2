@@ -1,4 +1,4 @@
-// User — the information INSIDE the JWT token, read with jwtDecode (Demo 10: types/user.ts).
+// User — the information INSIDE the JWT token, read with jwtDecode.
 // The API puts these "claims" in the token when the user logs in.
 
 import type { Role } from './auth';

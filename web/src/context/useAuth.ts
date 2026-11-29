@@ -1,4 +1,4 @@
-// useAuth — the custom hook every component uses to read the login state (Demo 10: "The Consumer").
+// useAuth — the custom hook every component uses to read the login state.
 // Example:  const { user, isTeacher, logout } = useAuth();
 
 import { useContext } from 'react';

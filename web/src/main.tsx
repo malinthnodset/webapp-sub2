@@ -16,7 +16,7 @@ import './styles/global.css';
 
 import App from './App';
 
-const queryClient = new QueryClient(); // creates the single instance (Demo 6)
+const queryClient = new QueryClient(); // creates the single instance
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -27,7 +27,7 @@ createRoot(document.getElementById('root')!).render(
              Then logout would remove the user BEFORE we leave the page, and ProtectedRoute would
              jump to /login instead of the welcome page. Off = page change and logout happen together. */}
       <BrowserRouter useTransitions={false}>
-        {/* 3. AuthProvider: every page can use useAuth() to know who is logged in (Demo 10) */}
+        {/* 3. AuthProvider: every page can use useAuth() to know who is logged in */}
         <AuthProvider>
           <App />
         </AuthProvider>

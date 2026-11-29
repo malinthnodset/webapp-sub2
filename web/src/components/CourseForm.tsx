@@ -1,4 +1,4 @@
-// CourseForm — ONE form used by both CourseCreatePage and CourseUpdatePage (Demo 6 and 7: ItemForm.tsx).
+// CourseForm — ONE form used by both CourseCreatePage and CourseUpdatePage.
 // The form only collects and checks the input. The page decides what happens with it
 // (create or update), and passes down the error and "submitting" status from its useMutation.
 

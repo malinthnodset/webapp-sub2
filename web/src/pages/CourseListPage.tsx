@@ -1,4 +1,4 @@
-// CourseListPage — the teacher's list of all courses: Read + Delete (Demo 7 and 8: ItemListPage.tsx).
+// CourseListPage — the teacher's list of all courses: Read + Delete.
 // Create and Update have their own pages; this page links to them.
 
 import { useState } from 'react';
