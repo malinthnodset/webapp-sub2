@@ -95,7 +95,7 @@ export default function DashboardPage() {
         {/* Only teachers can create courses and quizzes (conditional rendering with &&) */}
         {isTeacher && (
           <div className="d-flex gap-2">
-            <Link to="/quizzes/new" className="btn btn-outline-primary">+ New quiz</Link>
+            <Link to="/quizzes/new" className="btn btn-primary">+ New quiz</Link>
             <Link to="/coursescreate" className="btn btn-primary">+ New course</Link>
           </div>
         )}
