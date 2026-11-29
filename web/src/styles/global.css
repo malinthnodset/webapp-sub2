@@ -3,7 +3,8 @@
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: var(--pixel-font);
+  font-family: var(--body-font);
+  line-height: 1.5;
   color: var(--pixel-ink);
   /* The pixel room (Scene.tsx + scene.css) is drawn behind everything; this colour shows while it loads */
   background: var(--pixel-wall-bottom);

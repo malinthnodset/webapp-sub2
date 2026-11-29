@@ -40,3 +40,9 @@ export interface CreateQuizDto {
   courseId: number;
   questions: CreateQuestionDto[];   //list of questions, each one a CreateQuestionDto
 }
+
+// What the teacher's edit form gets: the quiz WITH answers, plus whether students have taken it.
+// Domain rule: The questions can only be edited while hasAttempts is false.
+export interface EditQuizDto extends CreateQuizDto {
+  hasAttempts: boolean;
+}

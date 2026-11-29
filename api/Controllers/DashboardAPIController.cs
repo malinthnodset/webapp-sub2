@@ -6,7 +6,7 @@ using System.Runtime.Versioning;
 using api.DTO;
 using System.Net;
 
-//Handles the "Dashboard page" by asking DashboardService for the data and passing the result to the Index.cshtml
+// Provides dashboard data for authenticated users through the dashboard API.
 
 namespace api.Controllers;
 
@@ -15,10 +15,10 @@ namespace api.Controllers;
 [Route("api/dashboard")]
 public class DashboardAPIController : ControllerBase
 {
-    private readonly DashboardService _service;
+    private readonly IDashboardService _service;
     private readonly ILogger<DashboardAPIController> _logger;
 
-    public DashboardAPIController(DashboardService service, ILogger<DashboardAPIController> logger)
+    public DashboardAPIController(IDashboardService service, ILogger<DashboardAPIController> logger)
     {
         _service = service;
         _logger = logger;

@@ -86,9 +86,9 @@ namespace api.Controllers
                 var token = GenerateJwtToken(user, studentId);
                 return Ok(new AuthSafeResponseDto
                 {
-                    token = token,
-                    name = user.Name,
-                    email = user.Email!,
+                    Token = token,
+                    Name = user.Name,
+                    Email = user.Email!,
                     Role = user.Role
                 }); // 200
             }
