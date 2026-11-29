@@ -36,8 +36,8 @@ public static class DBInit
         var webCourse = new Course { Name = "Web applications", Code = "ITPE3200" };
 
         // create students
-        var alice = new Student { Name = "Alice Hansen", Email = "alice@hansen.no" };
-        var bob = new Student { Name = "Bob Johansen", Email = "bob@johansen.no" };
+        var alice = new Student { Name = "Alice Hansen"};
+        var bob = new Student { Name = "Bob Johansen"};
 
         // create quiz with questions
         context.Quizzes.AddRange(
