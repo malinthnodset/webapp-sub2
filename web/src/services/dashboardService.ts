@@ -2,12 +2,12 @@
 // Same data as DashboardService.GetDashboardAsync in Subapp 1.
 
 import { API_URL, getAuthHeaders, handleResponse, mockDelay } from './api';
-import type { DashboardCourseDto } from '../types/dashboard';
+import type { DashboardCourseDto, DashboardResponseDto } from '../types/dashboard';
 import { mockCourses, mockQuizzesByCourse } from '../mocks/courseMocks';
 
-const USE_MOCK = true; // TODO: set to false when GET /api/dashboard exists in the API
+const USE_MOCK = false; // TODO: set to false when GET /api/dashboard exists in the API
 
-// GET /api/dashboard → courses with quizzes and the logged-in student's progress
+// GET /api/dashboard → { courses: [...] }
 export async function fetchDashboard(): Promise<DashboardCourseDto[]> {
   if (USE_MOCK) {
     // Built from the mock course list, so courses you create or delete show up here too
@@ -15,5 +15,6 @@ export async function fetchDashboard(): Promise<DashboardCourseDto[]> {
   }
 
   const response = await fetch(`${API_URL}/api/dashboard`, { headers: getAuthHeaders() });
-  return handleResponse<DashboardCourseDto[]>(response);
+  const dashboard = await handleResponse<DashboardResponseDto>(response);
+  return dashboard.courses;
 }

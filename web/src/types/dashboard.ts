@@ -18,6 +18,11 @@ export interface DashboardCourseDto {
   quizzes: DashboardQuizDto[];
 }
 
+// Full response from GET /api/dashboard - because of course wrapper
+export interface DashboardResponseDto {
+  courses: DashboardCourseDto[];
+}
+
 // Same rule as QuizSummaryViewModel.IsCompleted in Subapp 1: completed = best score 60% or more
 export const PASS_PERCENTAGE = 60;
 
