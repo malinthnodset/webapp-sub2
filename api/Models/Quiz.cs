@@ -21,6 +21,7 @@ public class Quiz
 
 	// creator of the quiz (FK)
 	public int CreatedByStudentId { get; set; }
+	
 	// navigation property
 	public virtual Student CreatedByStudent { get; set; } = null!;
 

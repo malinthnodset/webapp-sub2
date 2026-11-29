@@ -21,8 +21,9 @@ public class FurnitureAPIController : ControllerBase
     [HttpGet("scene")]
     public async Task<IActionResult> GetScene()
     {
-        var studentId = 1; //TODO from JWT when Sofie's auth is in
-        
+        if (!int.TryParse(User.FindFirst("studentId")?.Value, out var studentId))
+            return Unauthorized();
+            
         var scene = await _furnitureService.GetSceneAsync(studentId);
         return Ok(scene);
     }
