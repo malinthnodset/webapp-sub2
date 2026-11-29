@@ -57,6 +57,11 @@ function TakeQuizPage() {
     });
   };
 
+//Cancel button: same pattern as onCancel in CourseForm/QuizForm, but goes to the student's home page
+const onCancel = () => {
+  navigate('/dashboard');
+};
+
   //6. What to show: conditional rendering
   if (isLoading) return <p>Loading quiz...</p>;
   if (error || !quiz) {
@@ -92,9 +97,21 @@ function TakeQuizPage() {
         );
       })}
 
-      <button type="submit" className="btn btn-dark" disabled={submitMutation.isPending}>
-        {submitMutation.isPending ? 'Submitting...' : 'Submit answers'}
-      </button>
+      {/* d-flex + justify-content-between pushes the submit/cancel buttons to opposite sides */}
+      <div className="d-flex justify-content-between mt-3">
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={onCancel}
+          disabled={submitMutation.isPending}
+        >
+          Back to dashboard
+        </button>
+
+        <button type="submit" className="btn btn-dark" disabled={submitMutation.isPending}>
+          {submitMutation.isPending ? 'Submitting...' : 'Submit answers'}
+        </button>
+      </div>
     </form>
   );
 }
