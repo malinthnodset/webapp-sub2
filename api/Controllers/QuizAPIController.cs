@@ -111,6 +111,7 @@ public class QuizAPIController : ControllerBase
     }
 
         // UPDATE - Put: /api/quizzes/{id}
+    // Domain rule: title, description and course can always change, but the questions can only change while no student has taken the quiz
     [HttpPut("{id}")]
     [Authorize(Roles = "TEACHER")]
     public async Task<IActionResult> Update(int id, [FromBody] CreateQuizDto quizDto)
@@ -127,20 +128,46 @@ public class QuizAPIController : ControllerBase
         {
             return BadRequest("Choose an existing course");
         }
+
+        //1. Title, description and course can always be updated
         quiz.Title = quizDto.Title;
         quiz.Description = quizDto.Description;
         quiz.CourseId = quizDto.CourseId;
 
         bool returnOk = await _quizRepository.Update(quiz);
-        if (returnOk)
+        if (!returnOk)
         {
-            _logger.LogInformation("[QuizAPIController] Quiz {@quiz} was updated", quiz);
-            return NoContent(); //204: success, nothing to send back
+            _logger.LogWarning("[QuizAPIController] Quiz update failed for quiz {Id}", id);
+            return StatusCode(500, "Internal server error");
         }
 
-        _logger.LogWarning("[QuizAPIController] Quiz update failed for quiz {Id}", id);
-        return StatusCode(500, "Internal server error");
+        //2. The questions are locked once a student has taken the quiz
+        bool hasAttempts = await _quizRepository.HasAttemptsAsync(id);
+        if (hasAttempts)
+        {
+            _logger.LogInformation("[QuizAPIController] Quiz {Id} has attempts, so only title, description and course were updated", id);
+            return NoContent();
+        }
 
+        //3. No attempts yet: replace the questions with the ones from the form
+        var newQuestions = quizDto.Questions.Select((q, i) => new QuizQuestion
+        {
+            QuizId = id,
+            Prompt = q.Prompt.Trim(),
+            CorrectAnswer = q.CorrectAnswer.Trim(),
+            Points = q.Points,
+            Order = i + 1
+        }).ToList();
+
+        bool questionsOk = await _quizRepository.ReplaceQuestionsAsync(id, newQuestions);
+        if (!questionsOk)
+        {
+            _logger.LogWarning("[QuizAPIController] Replacing questions failed for quiz {Id}", id);
+            return StatusCode(500, "Internal server error");
+        }
+
+        _logger.LogInformation("[QuizAPIController] Quiz {Id} and its questions were updated", id);
+        return NoContent(); // 204: success, nothing to send back
     }
 
         // GET: /api/quizzes/{id}/edit - quiz WITH correct answers, for the TEACHER's edit form
@@ -155,7 +182,7 @@ public class QuizAPIController : ControllerBase
             return NotFound("Quiz not found");
         }
 
-        var editQuizDto = new CreateQuizDto
+                var editQuizDto = new EditQuizDto
         {
             Title = quiz.Title,
             Description = quiz.Description,
@@ -165,7 +192,8 @@ public class QuizAPIController : ControllerBase
                 Prompt = q.Prompt,
                 CorrectAnswer = q.CorrectAnswer,
                 Points = q.Points
-            }).ToList()
+            }).ToList(),
+            HasAttempts = await _quizRepository.HasAttemptsAsync(id) // the frontend locks the questions if true
         };
         return Ok(editQuizDto);
     }
