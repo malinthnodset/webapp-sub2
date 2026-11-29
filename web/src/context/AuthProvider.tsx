@@ -1,4 +1,4 @@
-// AuthProvider — manages the login state for the whole app (Demo 10: AuthContext.tsx, "The Provider").
+// AuthProvider — manages the login state for the whole app.
 // It is wrapped around the app in main.tsx, so every page and component can use useAuth().
 
 import { useState, type ReactNode } from 'react';
@@ -12,10 +12,10 @@ interface AuthProviderProps {
   children: ReactNode;
 }
 
-// Reads the saved token and checks it — the same steps as the useEffect in Demo 10:
+// Reads the saved token and validates it:
 // 1) is there a token?  2) can it be decoded, and is it still valid?  3) if not, remove it.
 // We do it ONCE when the state is created instead of in a useEffect, because calling setState
-// inside useEffect gives a lint warning (react/set-state-in-effect), and warnings lower the grade.
+// inside useEffect gives a lint warning (react/set-state-in-effect).
 function readValidToken(): string | null {
   const token = localStorage.getItem('token');
   if (!token) return null;

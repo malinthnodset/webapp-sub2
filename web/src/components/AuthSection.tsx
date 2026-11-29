@@ -1,4 +1,4 @@
-// AuthSection — the right side of the navbar (Demo 10: AuthSection.tsx).
+// AuthSection — the right side of the navbar.
 // Logged in:  a dropdown with "Hello, name" and Log out.   Logged out: Log in and Register links.
 
 import { Link, useNavigate } from 'react-router';

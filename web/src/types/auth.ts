@@ -1,4 +1,4 @@
-// Auth DTOs — what we send to and get back from /api/auth/... (Demo 10: "Adding types").
+// Auth DTOs — what we send to and get back from /api/auth/...
 // They match LoginDto, RegisterDto and AuthSafeResponseDto in api/DTO/.
 
 // Same values as the Role enum in api/Models/User.cs

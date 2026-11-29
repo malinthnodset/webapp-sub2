@@ -1,4 +1,4 @@
-// NavMenu — the navigation bar at the top of every page (Demo 10: NavMenu.tsx).
+// NavMenu — the navigation bar at the top of every page.
 // Which links you see depends on who you are (conditional rendering with &&).
 
 import { Link } from 'react-router';

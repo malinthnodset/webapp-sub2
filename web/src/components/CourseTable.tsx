@@ -1,5 +1,5 @@
-// CourseTable — shows courses in a table (Demo 4: ItemTable.tsx).
-// The Update/Delete buttons are only shown if the page passes onCourseDeleted (Demo 10: "Hiding UI Elements").
+// CourseTable — shows courses in a table
+// The Update/Delete buttons are only shown if the page passes onCourseDeleted.
 
 import { Link } from 'react-router';
 import { Table, Button } from 'react-bootstrap';

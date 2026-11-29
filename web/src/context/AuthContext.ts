@@ -1,4 +1,4 @@
-// AuthContext — the shared "box" with login information (Demo 10: "Understanding the Context design pattern").
+// AuthContext — the shared "box" with login information.
 // AuthProvider.tsx fills the box, and every component reads it with useAuth().
 // This solves "prop drilling": no need to pass the user down through every component.
 

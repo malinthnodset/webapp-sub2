@@ -1,4 +1,4 @@
-// App.tsx — the list of all pages (routes) in the app (Demo 10: "Modifying App.tsx").
+// App.tsx — the list of all pages (routes) in the app.
 // To add a page: create it in src/pages/ and add one <Route> line in the right block below.
 
 import { Routes, Route } from 'react-router';

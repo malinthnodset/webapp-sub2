@@ -1,4 +1,4 @@
-// RegisterPage — the registration form (Demo 10: RegisterPage.tsx).
+// RegisterPage — the registration form.
 // Registering does NOT log you in: the API only saves the user, and you log in afterwards.
 
 import { useState, useEffect } from 'react';

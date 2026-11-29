@@ -1,4 +1,4 @@
-// ProtectedRoute — the gatekeeper for pages that need login (Demo 10: ProtectedRoute.tsx).
+// ProtectedRoute — the gatekeeper for pages that need login.
 // It is the React version of [Authorize] and [Authorize(Roles = "TEACHER")] in Subapp 1.
 // NOTE: this only hides pages in the browser. The API must ALSO check the token and the role.
 
