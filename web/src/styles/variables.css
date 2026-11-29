@@ -12,7 +12,8 @@
   --pixel-wall-bottom: #8fbf72;
 
   --pixel-floor-height: 45vh;
-  --pixel-font: "Pixelify Sans", system-ui, sans-serif;
+  --pixel-font: "Pixelify Sans", system-ui, sans-serif;       /* keep: headings and logo */
+  --body-font: "Atkinson Hyperlegible", system-ui, sans-serif; /* new: all normal text */
   --z-scene: 0;
   --z-content: 2;
 }
@@ -21,3 +22,4 @@
 @media (min-width: 1600px) {
   :root { --px: 4; }
 }
+
