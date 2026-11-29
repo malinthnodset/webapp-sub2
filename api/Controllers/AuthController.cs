@@ -11,6 +11,7 @@ using System.Runtime.Versioning;
 using System.Runtime.ExceptionServices;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.VisualBasic;
+using api.DAL;
 
 // Endpoints for register and login - validates credentials and generates signed JWT token
 
@@ -24,14 +25,16 @@ namespace api.Controllers
         private readonly SignInManager<AuthUser> _signInManager; // handles sign in flow (session management, 2FA)
         private readonly IConfiguration _configuration; // secure access to app.settings (e.g. JWT secret key)
         private readonly ILogger<AuthController> _logger;
+        private readonly IStudentRepository _studentRepository;
 
         public AuthController(UserManager<AuthUser> userManager, SignInManager<AuthUser> signInManager,
-        IConfiguration configuration, ILogger<AuthController> logger)
+        IConfiguration configuration, ILogger<AuthController> logger, IStudentRepository studentRepository)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _configuration = configuration;
             _logger = logger;
+            _studentRepository = studentRepository;
         }
 
         [HttpPost("register")]
@@ -76,7 +79,11 @@ namespace api.Controllers
             if (user != null && await _userManager.CheckPasswordAsync(user, loginDto.Password))
             {
                 _logger.LogInformation("[AuthAPIController] user authorised for {@Email}", loginDto.Email);
-                var token = GenerateJwtToken(user);
+                
+                // Find student-row matching AuthUserId, or create row if none exists 
+                var studentId = await _studentRepository.GetOrCreateIdForAuthUserAsync(user);
+                // generate token
+                var token = GenerateJwtToken(user, studentId);
                 return Ok(new AuthSafeResponseDto
                 {
                     token = token,
@@ -99,7 +106,7 @@ namespace api.Controllers
             return Ok(new { Message = "logout succesfull" });
         }
 
-        private string GenerateJwtToken(AuthUser user)
+        private string GenerateJwtToken(AuthUser user, int studentId)
         {
             var jwtKey = _configuration["Jwt:Key"]; // The secret key used for the signature
             if (string.IsNullOrEmpty(jwtKey)) // Ensure the key is not null or empty
@@ -117,6 +124,7 @@ namespace api.Controllers
                 new Claim(JwtRegisteredClaimNames.Name, user.Name),      // "name"
                 new Claim("role", user.Role.ToString()), // literal key: the frontend reads user.role                
                 new Claim(ClaimTypes.NameIdentifier, user.Id), // Unique identifier for the user
+                new Claim("studentId", studentId.ToString()), // adds student id to token, so controller doesnt have to look it up in db each time
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()), // Unique identifier for the token
                 new Claim(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()) // Issued at timestamp
             };
