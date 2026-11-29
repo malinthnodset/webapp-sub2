@@ -145,7 +145,7 @@ public class QuizAPIController : ControllerBase
 
         // GET: /api/quizzes/{id}/edit - quiz WITH correct answers, for the TEACHER's edit form
     [HttpGet("{id}/edit")]
-    //TODO bring back after Demo 9 ---> [Authorize(Roles = "TEACHER")] // this endpoint reveals the answers
+    [Authorize(Roles = "TEACHER")] // this endpoint reveals the answers
     public async Task<IActionResult> GetForEdit(int id)
     {
         var quiz = await _quizRepository.GetQuizForTakingAsync(id);

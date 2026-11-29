@@ -14,6 +14,9 @@ public static class DBInit
         // Migration - creates/updates the schema
         context.Database.Migrate();
 
+        // Migrate auth db at startup
+        serviceScope.ServiceProvider.GetRequiredService<AuthDbContext>().Database.Migrate();
+
         // Seed the furniture list before the early return below, so it also runs on an existing database.
         // FurnitureSeed has its own "already seeded" check, so running it on every start is safe.
         FurnitureSeed.Seed(context);

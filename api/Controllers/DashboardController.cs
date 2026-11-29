@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using api.Services;
-using api.ViewModels;
 using api.Models;
 using System.Runtime.Versioning;
 using api.DTO;

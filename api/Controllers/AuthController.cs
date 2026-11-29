@@ -37,11 +37,17 @@ namespace api.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterDto registerDto)
         {
+            if (registerDto.Password != registerDto.ConfirmPassword)
+            {
+                return BadRequest(new[] { new { Description = "Passwords do not match." } });
+            }
+
             var user = new AuthUser
             {
                 Name = registerDto.Name,
                 UserName = registerDto.Email,
                 Email = registerDto.Email,
+                Role = registerDto.Role
             };
 
             // securely create in DB - w/pw hashing and salting
@@ -49,6 +55,9 @@ namespace api.Controllers
 
             if (result.Succeeded)
             {
+                // Role assignment
+                //await _userManager.AddToRoleAsync(user, registerDto.Role.ToString());
+
                 _logger.LogInformation("[AuthAPIController] user registered for {@Email}", registerDto.Email);
                 return Ok(new { Message = "User registered successfully" }); // 200
 
@@ -61,17 +70,17 @@ namespace api.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
         {
-            var user = await _userManager.FindByNameAsync(loginDto.UserName);
+            var user = await _userManager.FindByEmailAsync(loginDto.Email);
 
             // validate pw against stored hash
             if (user != null && await _userManager.CheckPasswordAsync(user, loginDto.Password))
             {
-                _logger.LogInformation("[AuthAPIController] user authorised for {@UserName}", loginDto.UserName);
+                _logger.LogInformation("[AuthAPIController] user authorised for {@Email}", loginDto.Email);
                 var token = GenerateJwtToken(user);
                 return Ok(new { Token = token }); // 200
             }
 
-            _logger.LogWarning("[AuthAPIController] user not authorised for {@UserName}", loginDto.UserName);
+            _logger.LogWarning("[AuthAPIController] user not authorised for {@Email}", loginDto.Email);
             return Unauthorized(); // 401
         }
 
@@ -98,8 +107,9 @@ namespace api.Controllers
 
             var claims = new[]
             {
-                new Claim(JwtRegisteredClaimNames.Sub, user.UserName!), // Subject of the token
-                new Claim(ClaimTypes.NameIdentifier, user.Id), // Unique identifier for the user
+                new Claim(JwtRegisteredClaimNames.Email, user.Email ?? string.Empty),
+                new Claim(JwtRegisteredClaimNames.Name, user.Name),      // "name"
+                new Claim("role", user.Role.ToString()), // literal key: the frontend reads user.role                new Claim(ClaimTypes.NameIdentifier, user.Id), // Unique identifier for the user
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()), // Unique identifier for the token
                 new Claim(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()) // Issued at timestamp
             };
