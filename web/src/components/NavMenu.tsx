@@ -19,6 +19,8 @@ export default function NavMenu() {
           {user && <Nav.Link as={Link} to="/dashboard">Dashboard</Nav.Link>}
           {/* Only teachers can manage courses */}
           {isTeacher && <Nav.Link as={Link} to="/courses">Manage courses</Nav.Link>}
+          {/* Only teachers can create quizzes */}
+          {isTeacher && <Nav.Link as={Link} to="/quizzes/new">Create quiz</Nav.Link>} 
         </Nav>
         <AuthSection />
       </Navbar.Collapse>
