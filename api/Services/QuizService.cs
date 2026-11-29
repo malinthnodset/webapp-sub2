@@ -14,32 +14,6 @@ public class QuizService : IQuizService
         _quizRepository = quizRepository;
         _furnitureService = furnitureService;
     }
-/* TODO: This is unused and can be deleted, it is only for ViewModel old stuff. It gets the quiz straight from _quizRepository.GetQuizForTakingAsync(id) and maps it to TakeQuizDto.
-    // Searches for the quiz by it's Id, if it doesn't exist it returns null, if it does exist it maps 
-    // the quiz and questions to a TakeQuizViewModel and returns it
-    public async Task<TakeQuizViewModel?> GetQuizToTakeAsync(int quizId)
-    {
-        var quiz = await _quizRepository.GetQuizForTakingAsync(quizId);
-        if (quiz is null)
-        {
-            return null;
-        }
-
-        return new TakeQuizViewModel
-        {
-            QuizId = quiz.Id,
-            Title = quiz.Title,
-            CourseCode = quiz.Course.Code,
-            Questions = quiz.Answers
-                .Select(question => new TakeQuizQuestionViewModel
-                {
-                    QuestionId = question.Id,
-                    Prompt = question.Prompt
-                })
-                .ToList()
-        };
-    }
-    */
 
     // Grades the quiz by comparing the submitted answers to the correct answers, calculates the points 
     // earned, and saves the attempt and result to the database. then return the results of the quiz attempt 
