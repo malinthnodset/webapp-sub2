@@ -105,6 +105,7 @@ builder.Services.AddScoped<ICourseRepository, CourseRepository>();
 builder.Services.AddScoped<IQuizService, QuizService>();
 builder.Services.AddScoped<IFurnitureService, FurnitureService>();
 builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<IStudentRepository, StudentRepository>();
 
 var loggerConfiguration = new LoggerConfiguration()
     .MinimumLevel.Warning()

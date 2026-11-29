@@ -12,7 +12,7 @@ public class Student
 	[Required(ErrorMessage = "Name cannot be empty")]
 	public string Name { get; set; } = string.Empty;
 
-	// AuthUser.Id (AuthDb). Null for seeded students without a login.
+	// Id of the registered account/user
 	// Not a foreign key - the users are in another database. Auth has email and role
 	public string? AuthUserId { get; set; }
 
