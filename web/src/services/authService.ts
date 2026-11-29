@@ -7,7 +7,7 @@ import { API_URL, ApiError, handleResponse, mockDelay } from './api';
 import type { AuthResponse, LoginDto, RegisterDto } from '../types/auth';
 import { createMockToken, mockUsers } from '../mocks/authMocks';
 
-const USE_MOCK = true; // TODO: set to false when /api/auth/login and /api/auth/register exist in the API
+const USE_MOCK = false; // TODO: set to false when /api/auth/login and /api/auth/register exist in the API
 
 // POST /api/auth/login → { token, name, email, role } or 401
 export async function login(credentials: LoginDto): Promise<AuthResponse> {

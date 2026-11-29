@@ -3,6 +3,7 @@ using api.DAL;
 using api.Services;
 using api.DTO; 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace api.Controllers;
 
@@ -48,7 +49,7 @@ public class QuizAPIController : ControllerBase
     }
 
     // CREATE QUIZ
-    // TODO: add this authorize --> [Authorize(Roles = "TEACHER")] // Sørger for at det kun er lærere som kan nå denne siden, til og med når den er direkte skrevet inn i URL.
+    [Authorize(Roles = "TEACHER")] // Sørger for at det kun er lærere som kan nå denne siden, til og med når den er direkte skrevet inn i URL.
     [HttpPost] 
     public async Task<IActionResult> Create([FromBody] CreateQuizDto createQuizDto)
     {
@@ -95,7 +96,7 @@ public class QuizAPIController : ControllerBase
 
         // DELETE: /api/quizzes/{id}
     [HttpDelete("{id}")]
-    //TODO bring back ---> [Authorize(Roles = "TEACHER")]
+    [Authorize(Roles = "TEACHER")]
     public async Task<IActionResult> Delete(int id)
     {
         bool returnOk = await _quizRepository.Delete(id);
@@ -111,7 +112,7 @@ public class QuizAPIController : ControllerBase
 
         // UPDATE - Put: /api/quizzes/{id}
     [HttpPut("{id}")]
-    //TODO bring back--->[Authorize(Roles = "TEACHER")]
+    [Authorize(Roles = "TEACHER")]
     public async Task<IActionResult> Update(int id, [FromBody] CreateQuizDto quizDto)
     {
         var quiz = await _quizRepository.GetQuizById(id);
@@ -144,7 +145,7 @@ public class QuizAPIController : ControllerBase
 
         // GET: /api/quizzes/{id}/edit - quiz WITH correct answers, for the TEACHER's edit form
     [HttpGet("{id}/edit")]
-    //TODO bring back after Demo 9 ---> [Authorize(Roles = "TEACHER")] // this endpoint reveals the answers
+    [Authorize(Roles = "TEACHER")] // this endpoint reveals the answers
     public async Task<IActionResult> GetForEdit(int id)
     {
         var quiz = await _quizRepository.GetQuizForTakingAsync(id);

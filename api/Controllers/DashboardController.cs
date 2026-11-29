@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using api.Services;
-using api.ViewModels;
 using api.Models;
 using System.Runtime.Versioning;
 using api.DTO;
@@ -10,7 +9,6 @@ using System.Net;
 //Handles the "Dashboard page" by asking DashboardService for the data and passing the result to the Index.cshtml
 
 namespace api.Controllers;
-
 
 //[Authorize] // Commented out for now - triggers the dashboard exception
 [ApiController]
@@ -27,6 +25,7 @@ public class DashboardAPIController : ControllerBase
     }
 
     //Asks for the service for the dashboard data, and passes it to the view. If an error occurs, logs it and shows an error message.
+    [Authorize]
     [HttpGet]
     public async Task<IActionResult> Index()
     {
