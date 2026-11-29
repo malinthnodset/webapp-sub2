@@ -7,7 +7,7 @@ using api.DTO;
 
 namespace api.Services;
 
-public class DashboardService
+public class DashboardService : IDashboardService
 {
     private readonly QuizDbContext _db;
     public DashboardService(QuizDbContext db) => _db = db;
