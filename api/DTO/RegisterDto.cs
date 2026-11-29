@@ -3,7 +3,7 @@ using api.Models;
 
 namespace api.DTO
 {
-    public class RegisterUserRequestDto
+    public class RegisterDto
     {
         public string Name { get; set; } = string.Empty;
 
@@ -19,7 +19,6 @@ namespace api.DTO
         [DataType(DataType.Password)]
         public string ConfirmPassword { get; set; } = string.Empty;
 
-        // Student is default - teachers are generated differently (?)
-        public Role Role { get; set; } = Role.STUDENT; // TODO: make it either student/teacher
+        public Role Role { get; set; } = Role.STUDENT; // default
     }
 }

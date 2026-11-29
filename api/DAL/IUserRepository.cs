@@ -1,14 +1,16 @@
-namespace api.DAL;
+/// I think this is no longer in use, Auth takes over
 
-using api.Models;
+// namespace api.DAL;
 
-public interface IUserRepository
-{
-    Task<bool> Create(User user);
-    Task<bool> Update(User user);
-    Task<bool> Delete(int id);
+// using api.Models;
 
-    // TODO: get user by id
+// public interface IUserRepository
+// {
+//     Task<bool> Create(User user);
+//     Task<bool> Update(User user);
+//     Task<bool> Delete(int id);
 
-    // TODO: create actual user repository, not just interface
-}
+//     // TODO: get user by id
+
+//     // TODO: create actual user repository, not just interface
+// }

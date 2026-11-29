@@ -1,16 +1,16 @@
 // Auth DTOs — what we send to and get back from /api/auth/... (Demo 10: "Adding types").
-// They match LoginRequestDto, RegisterUserRequestDto and AuthSafeResponseDto in api/DTO/.
+// They match LoginDto, RegisterDto and AuthSafeResponseDto in api/DTO/.
 
 // Same values as the Role enum in api/Models/User.cs
 export type Role = 'STUDENT' | 'TEACHER';
 
-// C#: LoginRequestDto { Email, Password }
+// C#: LoginDto { Email, Password }
 export interface LoginDto {
   email: string;
   password: string;
 }
 
-// C#: RegisterUserRequestDto { Name, Email, Password, ConfirmPassword, Role }
+// C#: RegisterDto { Name, Email, Password, ConfirmPassword, Role }
 export interface RegisterDto {
   name: string;
   email: string;
