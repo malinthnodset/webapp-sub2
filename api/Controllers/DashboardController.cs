@@ -42,8 +42,8 @@ public class DashboardAPIController : ControllerBase
             var dashboard = await _service.GetDashboardAsync(userId);
 
             // Checks if the logged in user is a teacher or a student and assigns that to data
-            dashboard.IsTeacher = User.IsInRole(nameof(Role.TEACHER));
-            dashboard.IsStudent = User.IsInRole(nameof(Role.STUDENT));
+            // dashboard.IsTeacher = User.IsInRole(nameof(Role.TEACHER));
+            // dashboard.IsStudent = User.IsInRole(nameof(Role.STUDENT));
 
             return Ok(dashboard);
         }

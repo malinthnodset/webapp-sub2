@@ -47,7 +47,8 @@ public class DashboardService
             Courses = courses.Select(c => new CourseSummaryDto
             {
                 Id = c.Id,
-                Title = c.Name,
+                Name = c.Name,
+                Code = c.Code,
                 Quizzes = c.Quizzes.Select(q => new QuizSummaryDto
                 {
                     Id = q.Id,

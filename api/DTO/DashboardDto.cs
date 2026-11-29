@@ -8,16 +8,13 @@ namespace api.DTO
     {
         //Holds the list of courses passed to the dashboard view.
         public List<CourseSummaryDto> Courses { get; set; } = new();
-
-        // Indicates whether the current user is a teacher or a student
-        public bool IsTeacher { get; set; }
-        public bool IsStudent { get; set; }
     }
 
     public class CourseSummaryDto
     {
         public int Id { get; set; }
-        public string Title { get; set; } = "";
+        public string Code { get; set; } = "";
+        public string Name { get; set; } = "";
 
         //returns the number of quizzes in the course
         public int QuizCount => Quizzes.Count;
