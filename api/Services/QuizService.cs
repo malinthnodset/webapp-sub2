@@ -1,6 +1,6 @@
 using api.DAL;
 using api.Models;
-using api.ViewModels;
+using api.DTO;
 
 namespace api.Services;
 
@@ -14,7 +14,7 @@ public class QuizService : IQuizService
         _quizRepository = quizRepository;
         _furnitureService = furnitureService;
     }
-
+/* TODO: This is unused and can be deleted, it is only for ViewModel old stuff. It gets the quiz straight from _quizRepository.GetQuizForTakingAsync(id) and maps it to TakeQuizDto.
     // Searches for the quiz by it's Id, if it doesn't exist it returns null, if it does exist it maps 
     // the quiz and questions to a TakeQuizViewModel and returns it
     public async Task<TakeQuizViewModel?> GetQuizToTakeAsync(int quizId)
@@ -30,7 +30,7 @@ public class QuizService : IQuizService
             QuizId = quiz.Id,
             Title = quiz.Title,
             CourseCode = quiz.Course.Code,
-            Questions = quiz.Questions
+            Questions = quiz.Answers
                 .Select(question => new TakeQuizQuestionViewModel
                 {
                     QuestionId = question.Id,
@@ -39,23 +39,24 @@ public class QuizService : IQuizService
                 .ToList()
         };
     }
+    */
 
     // Grades the quiz by comparing the submitted answers to the correct answers, calculates the points 
     // earned, and saves the attempt and result to the database. then return the results of the quiz attempt 
-    public async Task<QuizResultViewModel?> GradeQuizAsync(TakeQuizViewModel submission, int studentId)
+    public async Task<QuizResultDto?> GradeQuizAsync(int quizId, SubmitQuizAttemptDto submission, int studentId)
     {
         //checks that the quiz exists, number of questions is correct and that question ids are in unique
-        var quiz = await _quizRepository.GetQuizForTakingAsync(submission.QuizId);
+        var quiz = await _quizRepository.GetQuizForTakingAsync(quizId);
         if (quiz is null ||
-            submission.Questions is null ||
-            submission.Questions.Count != quiz.Questions.Count ||
-            submission.Questions.Select(question => question.QuestionId).Distinct().Count() != quiz.Questions.Count)
+            submission.Answers is null ||
+            submission.Answers.Count != quiz.Questions.Count ||
+            submission.Answers.Select(answer => answer.QuestionId).Distinct().Count() != quiz.Questions.Count)
         {
             return null;
         }
 
-        var submittedQuestions = submission.Questions.ToDictionary(question => question.QuestionId);
-        if (quiz.Questions.Any(question => !submittedQuestions.ContainsKey(question.Id)))
+        var submittedAnswersById = submission.Answers.ToDictionary(answer => answer.QuestionId);
+        if (quiz.Questions.Any(question => !submittedAnswersById.ContainsKey(question.Id)))
         {
             return null;
         }
@@ -64,14 +65,15 @@ public class QuizService : IQuizService
         var completedAt = DateTime.UtcNow;
         var answers = quiz.Questions.Select(question =>
         {
-            var submittedAnswer = submittedQuestions[question.Id].SubmittedAnswer?.Trim() ?? string.Empty; //trims whitespace
+            var submittedAnswer = submittedAnswersById[question.Id].SubmittedAnswer?.Trim() ?? string.Empty; //trims whitespace
             var isCorrect = string.Equals(
                 submittedAnswer,
                 question.CorrectAnswer,
                 StringComparison.OrdinalIgnoreCase);    //ignores case when comparing answers
 
-            return new QuizAnswerResultViewModel
+            return new QuizAnswerResultDto
             {
+                QuestionId = question.Id,
                 Prompt = question.Prompt,
                 SubmittedAnswer = submittedAnswer,
                 CorrectAnswer = question.CorrectAnswer,
@@ -121,7 +123,7 @@ public class QuizService : IQuizService
             .ToList();
         var currentAttemptNumber = orderedAttempts.FindIndex(savedAttempt => savedAttempt.Id == attempt.Id) + 1;
 
-        return new QuizResultViewModel
+        return new QuizResultDto
         {
             QuizId = quiz.Id,
             Title = quiz.Title,
@@ -130,27 +132,27 @@ public class QuizService : IQuizService
             AttemptNumber = currentAttemptNumber,
             CompletedAt = ToUtcOffset(completedAt),
             AttemptHistory = orderedAttempts
-                .Select((savedAttempt, index) => new QuizAttemptHistoryViewModel
+                .Select((savedAttempt, index) => new QuizAttemptHistoryDto
                 {
                     AttemptNumber = index + 1,
                     CompletedAt = ToUtcOffset(savedAttempt.CompletedAt!.Value),
                     PointsEarned = savedAttempt.Result!.PointsEarned,
                     MaximumPoints = savedAttempt.Result.MaximumPoints
                 })
-                .OrderByDescending(history => history.CompletedAt)
+                .OrderByDescending((history) => history.CompletedAt)
                 .ToList(),
             Answers = answers,
             PointsEarned = pointsEarned,
             MaximumPoints = maximumPoints,
             CorrectAnswers = answers.Count(answer => answer.IsCorrect),
             TotalQuestions = answers.Count,
-            CatJustFreed = unlock.CasJustFreed,
+            CatJustFreed = unlock.CatJustFreed,
             NewFurnitureName = unlock.NewFurniture?.Name,
             NewFurnitureSlug = unlock.NewFurniture?.Slug
         };
     }
     // Dashboard: Rebuilds the result page for the student's latest attempt (same model as after grading)
-    public async Task<QuizResultViewModel?> GetLatestResultAsync(int quizId, int studentId)
+    public async Task<QuizResultDto?> GetLatestResultAsync(int quizId, int studentId)
     {
         var attempt = await _quizRepository.GetLatestAttemptWithAnswersAsync(quizId, studentId);
         if (attempt is null || attempt.Result is null) return null;
@@ -161,7 +163,7 @@ public class QuizService : IQuizService
             .OrderBy(a => a.CompletedAt).ThenBy(a => a.Id)
             .ToList();
 
-        return new QuizResultViewModel
+        return new QuizResultDto
         {
             QuizId = attempt.QuizId,
             Title = attempt.Quiz.Title,
@@ -170,19 +172,20 @@ public class QuizService : IQuizService
             AttemptNumber = ordered.FindIndex(a => a.Id == attempt.Id) + 1,
             CompletedAt = ToUtcOffset(attempt.CompletedAt!.Value),
             AttemptHistory = ordered
-                .Select((a, i) => new QuizAttemptHistoryViewModel
+                .Select((a, i) => new QuizAttemptHistoryDto
                 {
                     AttemptNumber = i + 1,
                     CompletedAt = ToUtcOffset(a.CompletedAt!.Value),
                     PointsEarned = a.Result!.PointsEarned,
                     MaximumPoints = a.Result.MaximumPoints
                 })
-                .OrderByDescending(h => h.CompletedAt)
+                .OrderByDescending((h) => h.CompletedAt)
                 .ToList(),
             Answers = attempt.Answers
                 .OrderBy(a => a.QuizQuestionId)
-                .Select(a => new QuizAnswerResultViewModel
+                .Select(a => new QuizAnswerResultDto
                 {
+                    QuestionId = a.QuizQuestion.Id,
                     Prompt = a.QuizQuestion.Prompt,
                     SubmittedAnswer = a.SubmittedAnswer ?? string.Empty,
                     CorrectAnswer = a.QuizQuestion.CorrectAnswer,

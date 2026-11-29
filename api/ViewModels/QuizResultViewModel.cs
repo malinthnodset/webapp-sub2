@@ -1,7 +1,7 @@
 namespace api.ViewModels;
 
 // Overall score and per-question feedback
-public class QuizResultViewModel
+public class QuizResultDto
 {
     public int QuizId { get; set; }
     public string Title { get; set; } = string.Empty;
@@ -9,7 +9,7 @@ public class QuizResultViewModel
     public string CourseTitle { get; set; } = string.Empty;
     public int AttemptNumber { get; set; }
     public DateTimeOffset CompletedAt { get; set; }
-    public List<QuizAttemptHistoryViewModel> AttemptHistory { get; set; } = new();
+    public List<QuizAttemptHistoryDto> AttemptHistory { get; set; } = new();
     public decimal PointsEarned { get; set; }
     public decimal MaximumPoints { get; set; }
     public int CorrectAnswers { get; set; }
@@ -36,7 +36,7 @@ public class QuizAnswerResultViewModel
 }
 
 // Summary shown in the attempt history panel
-public class QuizAttemptHistoryViewModel
+public class QuizAttemptHistoryDto
 {
     public int AttemptNumber { get; set; }
     public DateTimeOffset CompletedAt { get; set; }

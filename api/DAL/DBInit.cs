@@ -14,6 +14,10 @@ public static class DBInit
         // Migration - creates/updates the schema
         context.Database.Migrate();
 
+        // Seed the furniture list before the early return below, so it also runs on an existing database.
+        // FurnitureSeed has its own "already seeded" check, so running it on every start is safe.
+        FurnitureSeed.Seed(context);
+
         // Everything is seeded together, so if Courses exist -> the seed has already run
         if (context.Courses.Any()) return;
 

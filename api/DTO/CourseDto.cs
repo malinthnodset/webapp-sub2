@@ -1,10 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 
-// For displaying course name and code
-
 namespace api.DTO
 {
-    public class CourseResponseDto
+    public class CourseDto
     {
         public int Id { get; set; }
         public string Code { get; set; } = string.Empty;
